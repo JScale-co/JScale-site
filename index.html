@@ -295,6 +295,7 @@
   .modal-overlay.open{display:flex;}
   .modal-box{background:var(--navy-panel);border:1px solid var(--navy-border);border-radius:12px;max-width:520px;width:100%;max-height:88vh;overflow-y:auto;padding:36px 36px 32px;position:relative;transition:max-width .25s ease;}
   .modal-box.cal-mode{max-width:720px;}
+  @media (max-width:560px){.modal-overlay{padding:10px;}.modal-box{max-height:94vh;max-height:94dvh;padding:26px 18px 22px;}.modal-box.cal-mode{padding:26px 8px 12px;}.modal-close{top:10px;right:8px;padding:10px;}}
   .modal-close{position:absolute;top:18px;right:18px;background:none;border:none;color:#8089a0;font-size:20px;cursor:pointer;line-height:1;}
   .modal-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--blue-bright);text-transform:uppercase;margin-bottom:10px;}
   .modal-title{font-size:22px;font-weight:800;color:#fff;margin-bottom:8px;}
@@ -332,13 +333,12 @@
   .tf-input{width:100%;background:#171d2d;border:1px solid var(--navy-border);border-radius:8px;padding:15px 16px;color:#fff;font-size:16px;font-family:inherit;}
   .tf-input:focus{outline:none;border-color:var(--blue-bright);}
   .tf-choice-list{display:flex;flex-direction:column;gap:10px;}
-  .tf-choice{display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--navy-border);border-radius:8px;cursor:pointer;transition:border-color .2s,background .2s;}
+  .tf-choice{width:100%;background:none;font-family:inherit;text-align:left;display:flex;align-items:center;gap:13px;padding:15px 16px;border:1px solid var(--navy-border);border-radius:8px;cursor:pointer;transition:border-color .2s,background .2s;}
   .tf-choice:hover{border-color:#3a4260;}
-  .tf-choice input{display:none;}
   .tf-choice-badge{flex:none;width:26px;height:26px;border-radius:6px;background:#171d2d;border:1px solid var(--navy-border);color:#8089a0;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:border-color .2s,background .2s,color .2s;}
   .tf-choice span:last-child{font-size:14.5px;color:#d7dbe8;font-weight:600;}
-  .tf-choice input:checked ~ .tf-choice-badge{border-color:var(--blue-bright);background:var(--blue-bright);color:#fff;}
-  .tf-choice:has(input:checked){border-color:var(--blue-bright);background:#17213a;}
+  .tf-choice.on .tf-choice-badge{border-color:var(--blue-bright);background:var(--blue-bright);color:#fff;}
+  .tf-choice.on{border-color:var(--blue-bright);background:#17213a;}
   .tf-nav{display:flex;align-items:center;justify-content:space-between;margin-top:26px;}
   .tf-nav-right{display:flex;align-items:center;gap:16px;}
   .tf-back{background:none;border:none;color:#7b8299;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;padding:8px 0;}
@@ -349,9 +349,15 @@
   .tf-step[data-field="website"] .tf-nav,
   .tf-step[data-field="capacity"] .tf-nav,
   .tf-step[data-field="contactMethod"] .tf-nav{justify-content:flex-start;}
-  .tf-step.invalid .f-field-error{display:block;}
-  .tf-step.invalid .tf-input{border-color:#e05c5c;background:#1f1414;}
-  .tf-step.invalid .tf-choice-badge{border-color:#e05c5c;}
+  .tf-field{margin-bottom:14px;}
+  .tf-field label{display:block;font-size:13px;font-weight:600;color:#c7cde0;margin-bottom:6px;}
+  .tf-field .tf-input{padding:13px 14px;}
+  .tf-field.invalid .f-field-error{display:block;}
+  .tf-field.invalid .tf-input{border-color:#e05c5c;background:#1f1414;}
+  .tf-trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+  .tf-send{width:100%;height:52px;justify-content:center;font-size:16px;border-radius:8px;margin-top:6px;}
+  .tf-consent{font-size:12px;color:#8089a0;line-height:1.5;margin-top:12px;}
+  .tf-choice:focus-visible,.tf-back:focus-visible,.tf-send:focus-visible{outline:2px solid var(--blue-bright);outline-offset:2px;}
 
 
   .result-view{display:none;text-align:center;padding:10px 0 4px;}
@@ -361,7 +367,7 @@
   .result-icon.bad{background:#171d2d;border:1.5px solid var(--navy-border);color:#8089a0;}
   .result-title{font-size:20px;font-weight:800;color:#fff;margin-bottom:10px;}
   .result-text{font-size:14px;color:#aab2c8;line-height:1.6;max-width:380px;margin:0 auto 24px;}
-  .cal-embed-wrap{border:1px solid var(--navy-border);border-radius:8px;overflow:hidden;background:#fff;}
+  .cal-embed-wrap{border:1px solid var(--navy-border);border-radius:8px;overflow:hidden;background:transparent;}
   .cal-fallback{font-size:12.5px;color:#6b7489;margin-top:14px;}
   .cal-fallback a{color:var(--blue-bright);font-weight:600;}
 
@@ -403,6 +409,18 @@
   .hero-sub{max-width:520px;margin:20px 0 30px;}
   .hero-ctas{justify-content:flex-start;flex-wrap:wrap;gap:18px;margin-bottom:26px;}
   .btn-lg{height:54px;font-size:16px;padding:0 28px;border-radius:8px;}
+  /* Quick form card: one tap starts it */
+  .qs-card{width:100%;max-width:520px;background:#fff;border-radius:18px;padding:20px;text-align:left;box-shadow:0 30px 70px -30px rgba(0,0,0,.75);}
+  .qs-title{font-size:21px;font-weight:700;letter-spacing:-.025em;color:var(--ink);line-height:1.2;}
+  .qs-sub{font-size:14px;color:#5b6375;line-height:1.45;margin:5px 0 15px;}
+  .qs-chips{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .qs-chip{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border:1.5px solid var(--pale-border);border-bottom-width:3px;border-radius:12px;background:#fff;color:var(--ink);font-family:inherit;font-size:15.5px;font-weight:600;letter-spacing:-.01em;text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s;-webkit-tap-highlight-color:transparent;}
+  .qs-chip svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--blue);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+  .qs-chip:last-child{grid-column:1/-1;}
+  .qs-chip:active{background:var(--accent);border-color:var(--accent-ink);transform:translateY(1px);}
+  .qs-chip:focus-visible{outline:3px solid var(--blue-bright);outline-offset:2px;}
+  @media (hover:hover){.qs-chip:hover{background:var(--accent);border-color:var(--accent-ink);}.qs-chip:hover svg{stroke:var(--accent-ink);}}
+  .hero-watch{margin:18px 0 22px;}
   .hero-checks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;}
   .hero-checks li{font-size:14px;color:#c7cde0;display:flex;align-items:center;gap:7px;}
   .hero-checks li::before{content:'✓';color:var(--accent);font-weight:800;}
@@ -602,10 +620,18 @@
       <div class="hero-trust">HVAC · Plumbing · Electrical · Roofing</div>
       <h1>Turn missed calls into <span class="accent">booked jobs.</span></h1>
       <p class="hero-sub">Every lead from every source gets a reply in seconds, every quote gets followed up, and old customers come back.</p>
-      <div class="hero-ctas">
-        <button class="btn btn-accent btn-lg" onclick="openQualify()">Book a call →</button>
-        <button class="btn btn-text" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Watch it work ↓</button>
+      <div class="qs-card" id="quick">
+        <div class="qs-title">What kind of work do you do?</div>
+        <div class="qs-sub">Tap one to start. Takes about a minute, then pick a time to talk.</div>
+        <div class="qs-chips">
+          <button type="button" class="qs-chip" onclick="startQuick('hvac')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7"/></svg><span>HVAC</span></button>
+          <button type="button" class="qs-chip" onclick="startQuick('plumbing')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>Plumbing</span></button>
+          <button type="button" class="qs-chip" onclick="startQuick('electrical')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg><span>Electrical</span></button>
+          <button type="button" class="qs-chip" onclick="startQuick('roofing')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg><span>Roofing</span></button>
+          <button type="button" class="qs-chip" onclick="startQuick('other')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5z"/></svg><span>Other home service</span></button>
+        </div>
       </div>
+      <button class="btn btn-text hero-watch" onclick="document.getElementById('demo').scrollIntoView({behavior:'smooth'})">Or watch it work first ↓</button>
       <ul class="hero-checks">
         <li>Live in 7 days</li>
         <li>Keeps your business number</li>
@@ -997,135 +1023,80 @@
 
 
 <div class="modal-overlay" id="qualifyOverlay">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeQualify()">✕</button>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-label="Book a call">
+    <button class="modal-close" aria-label="Close" onclick="closeQualify()">✕</button>
 
     <div id="formView">
       <div class="modal-eyebrow">Book a Call</div>
       <div class="tf-progress-track"><div class="tf-progress-bar" id="tfProgressBar"></div></div>
 
-      <form id="qualifyForm" onsubmit="return false;">
-        <div class="f-error" id="formError">Please fill in every field.</div>
+      <form id="qualifyForm" novalidate>
         <div class="tf-steps" id="tfSteps">
 
           <div class="tf-step" data-field="trade">
-            <div class="tf-step-number">Question 1 of 9</div>
-            <div class="tf-question">What kind of business do you run?</div>
+            <div class="tf-step-number">Question 1 of 4</div>
+            <div class="tf-question">What kind of work do you do?</div>
             <div class="tf-choice-list">
-              <label class="tf-choice"><input type="radio" name="trade" value="hvac" onchange="tfChoice(this)"><span class="tf-choice-badge">A</span><span>HVAC</span></label>
-              <label class="tf-choice"><input type="radio" name="trade" value="plumbing" onchange="tfChoice(this)"><span class="tf-choice-badge">B</span><span>Plumbing</span></label>
-              <label class="tf-choice"><input type="radio" name="trade" value="electrical" onchange="tfChoice(this)"><span class="tf-choice-badge">C</span><span>Electrical</span></label>
-              <label class="tf-choice"><input type="radio" name="trade" value="roofing" onchange="tfChoice(this)"><span class="tf-choice-badge">D</span><span>Roofing or gutters</span></label>
-              <label class="tf-choice"><input type="radio" name="trade" value="other-home" onchange="tfChoice(this)"><span class="tf-choice-badge">E</span><span>Other home service</span></label>
-              <label class="tf-choice"><input type="radio" name="trade" value="not-home" onchange="tfChoice(this)"><span class="tf-choice-badge">F</span><span>Something else</span></label>
+              <button type="button" class="tf-choice" data-value="hvac" onclick="tfPick(this)"><span class="tf-choice-badge">A</span><span>HVAC</span></button>
+              <button type="button" class="tf-choice" data-value="plumbing" onclick="tfPick(this)"><span class="tf-choice-badge">B</span><span>Plumbing</span></button>
+              <button type="button" class="tf-choice" data-value="electrical" onclick="tfPick(this)"><span class="tf-choice-badge">C</span><span>Electrical</span></button>
+              <button type="button" class="tf-choice" data-value="roofing" onclick="tfPick(this)"><span class="tf-choice-badge">D</span><span>Roofing</span></button>
+              <button type="button" class="tf-choice" data-value="other" onclick="tfPick(this)"><span class="tf-choice-badge">E</span><span>Other home service</span></button>
             </div>
-            <div class="f-field-error">Please choose one.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-            </div>
-          </div>
-
-          <div class="tf-step" data-field="owner">
-            <div class="tf-step-number">Question 2 of 9</div>
-            <div class="tf-question">Are you the owner, or the one who makes the decisions?</div>
-            <div class="tf-choice-list">
-              <label class="tf-choice"><input type="radio" name="owner" value="yes" onchange="tfChoice(this)"><span class="tf-choice-badge">A</span><span>Yes</span></label>
-              <label class="tf-choice"><input type="radio" name="owner" value="no" onchange="tfChoice(this)"><span class="tf-choice-badge">B</span><span>No</span></label>
-            </div>
-            <div class="f-field-error">Please choose one.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-            </div>
+            <div class="tf-nav"><button type="button" class="tf-back" onclick="tfBack()">← Back</button></div>
           </div>
 
           <div class="tf-step" data-field="leads">
-            <div class="tf-step-number">Question 3 of 9</div>
-            <div class="tf-question">Roughly how many calls and leads do you get a month?</div>
+            <div class="tf-step-number">Question 2 of 4</div>
+            <div class="tf-question">How many calls and leads do you get a month?</div>
             <div class="tf-choice-list">
-              <label class="tf-choice"><input type="radio" name="leads" value="under20" onchange="tfChoice(this)"><span class="tf-choice-badge">A</span><span>Under 20</span></label>
-              <label class="tf-choice"><input type="radio" name="leads" value="20-50" onchange="tfChoice(this)"><span class="tf-choice-badge">B</span><span>20 to 50</span></label>
-              <label class="tf-choice"><input type="radio" name="leads" value="50-150" onchange="tfChoice(this)"><span class="tf-choice-badge">C</span><span>50 to 150</span></label>
-              <label class="tf-choice"><input type="radio" name="leads" value="150+" onchange="tfChoice(this)"><span class="tf-choice-badge">D</span><span>150+</span></label>
+              <button type="button" class="tf-choice" data-value="under20" onclick="tfPick(this)"><span class="tf-choice-badge">A</span><span>Under 20</span></button>
+              <button type="button" class="tf-choice" data-value="20-50" onclick="tfPick(this)"><span class="tf-choice-badge">B</span><span>20 to 50</span></button>
+              <button type="button" class="tf-choice" data-value="50-150" onclick="tfPick(this)"><span class="tf-choice-badge">C</span><span>50 to 150</span></button>
+              <button type="button" class="tf-choice" data-value="150+" onclick="tfPick(this)"><span class="tf-choice-badge">D</span><span>150+</span></button>
             </div>
-            <div class="f-field-error">Please choose one.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-            </div>
+            <div class="tf-nav"><button type="button" class="tf-back" onclick="tfBack()">← Back</button></div>
           </div>
 
-          <div class="tf-step" data-field="problem">
-            <div class="tf-step-number">Question 4 of 9</div>
-            <div class="tf-question">Where are you losing the most jobs right now?</div>
-            <div class="tf-choice-list">
-              <label class="tf-choice"><input type="radio" name="problem" value="missed-calls" onchange="tfChoice(this)"><span class="tf-choice-badge">A</span><span>Missed calls</span></label>
-              <label class="tf-choice"><input type="radio" name="problem" value="slow-replies" onchange="tfChoice(this)"><span class="tf-choice-badge">B</span><span>Slow replies to new leads</span></label>
-              <label class="tf-choice"><input type="radio" name="problem" value="cold-quotes" onchange="tfChoice(this)"><span class="tf-choice-badge">C</span><span>Quotes that go cold</span></label>
-              <label class="tf-choice"><input type="radio" name="problem" value="no-repeat" onchange="tfChoice(this)"><span class="tf-choice-badge">D</span><span>Old customers not coming back</span></label>
-              <label class="tf-choice"><input type="radio" name="problem" value="not-sure" onchange="tfChoice(this)"><span class="tf-choice-badge">E</span><span>Not sure</span></label>
-            </div>
-            <div class="f-field-error">Please choose one.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-            </div>
-          </div>
-
-          <div class="tf-step" data-field="ready">
-            <div class="tf-step-number">Question 5 of 9</div>
+          <div class="tf-step" data-field="invest">
+            <div class="tf-step-number">Question 3 of 4</div>
             <div class="tf-question">If it brings in more jobs, how much could you invest to get started?</div>
             <div class="tf-choice-list">
-              <label class="tf-choice"><input type="radio" name="ready" value="2-5k" onchange="tfChoice(this)"><span class="tf-choice-badge">A</span><span>$2k to $5k</span></label>
-              <label class="tf-choice"><input type="radio" name="ready" value="5-10k" onchange="tfChoice(this)"><span class="tf-choice-badge">B</span><span>$5k to $10k</span></label>
-              <label class="tf-choice"><input type="radio" name="ready" value="10k+" onchange="tfChoice(this)"><span class="tf-choice-badge">C</span><span>$10k+</span></label>
-              <label class="tf-choice"><input type="radio" name="ready" value="no" onchange="tfChoice(this)"><span class="tf-choice-badge">D</span><span>Not ready to invest right now</span></label>
+              <button type="button" class="tf-choice" data-value="2-5k" onclick="tfPick(this)"><span class="tf-choice-badge">A</span><span>$2k to $5k</span></button>
+              <button type="button" class="tf-choice" data-value="5-10k" onclick="tfPick(this)"><span class="tf-choice-badge">B</span><span>$5k to $10k</span></button>
+              <button type="button" class="tf-choice" data-value="10k+" onclick="tfPick(this)"><span class="tf-choice-badge">C</span><span>$10k+</span></button>
+              <button type="button" class="tf-choice" data-value="none" onclick="tfPick(this)"><span class="tf-choice-badge">D</span><span>Not ready to invest right now</span></button>
             </div>
-            <div class="f-field-error">Please choose one.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-            </div>
+            <div class="tf-nav"><button type="button" class="tf-back" onclick="tfBack()">← Back</button></div>
           </div>
 
-          <div class="tf-step" data-field="name">
-            <div class="tf-step-number">Question 6 of 9</div>
-            <div class="tf-question">What's your name?</div>
-            <input class="tf-input" type="text" name="name" autocomplete="off">
-            <div class="f-field-error">Please fill this in.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-              <button type="button" class="btn btn-blue tf-continue" onclick="tfNext()">Continue →</button>
+          <div class="tf-step" data-field="details">
+            <div class="tf-step-number">Last step</div>
+            <div class="tf-question">Where can we reach you?</div>
+            <div class="tf-field">
+              <label for="qf-full_name">Your name</label>
+              <input class="tf-input" id="qf-full_name" name="full_name" type="text" autocomplete="name" maxlength="120">
+              <div class="f-field-error">Please add your name.</div>
             </div>
-          </div>
-
-          <div class="tf-step" data-field="business">
-            <div class="tf-step-number">Question 7 of 9</div>
-            <div class="tf-question">Business name and city?</div>
-            <input class="tf-input" type="text" name="business" placeholder="e.g. Bright Line Electric, Dallas" autocomplete="off">
-            <div class="f-field-error">Please fill this in.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-              <button type="button" class="btn btn-blue tf-continue" onclick="tfNext()">Continue →</button>
+            <div class="tf-field">
+              <label for="qf-business_name">Business name</label>
+              <input class="tf-input" id="qf-business_name" name="business_name" type="text" autocomplete="organization" maxlength="160">
+              <div class="f-field-error">Please add your business name.</div>
             </div>
-          </div>
-
-          <div class="tf-step" data-field="phone">
-            <div class="tf-step-number">Question 8 of 9</div>
-            <div class="tf-question">Best mobile number?</div>
-            <input class="tf-input" type="tel" name="phone" placeholder="+1 555 000 0000" autocomplete="off">
-            <div class="f-field-error">Please fill this in.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-              <button type="button" class="btn btn-blue tf-continue" onclick="tfNext()">Continue →</button>
+            <div class="tf-field">
+              <label for="qf-phone">Mobile number</label>
+              <input class="tf-input" id="qf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="40">
+              <div class="f-field-error">Please check your number.</div>
             </div>
-          </div>
-
-          <div class="tf-step" data-field="email">
-            <div class="tf-step-number">Question 9 of 9</div>
-            <div class="tf-question">And your email?</div>
-            <input class="tf-input" type="email" name="email" autocomplete="off">
-            <div class="f-field-error">Please enter a valid email.</div>
-            <div class="tf-nav">
-              <button type="button" class="tf-back" onclick="tfBack()">← Back</button>
-              <button type="button" class="btn btn-blue tf-continue" onclick="tfNext()">See available times →</button>
+            <div class="tf-field">
+              <label for="qf-email">Email</label>
+              <input class="tf-input" id="qf-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="320">
+              <div class="f-field-error">Please check your email.</div>
             </div>
+            <input class="tf-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button type="submit" class="btn btn-accent tf-send" id="tfSend">See available times →</button>
+            <p class="tf-consent">By sending this, you agree JScale can contact you by text, WhatsApp, call or email about your request. Reply STOP anytime.</p>
+            <div class="tf-nav"><button type="button" class="tf-back" onclick="tfBack()">← Back</button></div>
           </div>
 
         </div>
@@ -1142,7 +1113,7 @@
     <div class="result-view" id="bookView">
       <div class="result-icon good">✓</div>
       <div class="result-title">You're a fit — grab a time.</div>
-      <p class="result-text">Pick a slot below. On the call you'll see a missed call turn into a booked job, live.</p>
+      <p class="result-text">Pick a slot below. On the call you'll see a missed call turn into a booked job, live.<span id="savedNote" hidden> No time that works? We have your details and will message you.</span></p>
       <div class="cal-embed-wrap">
         <div id="calLoading" style="padding:70px 0;text-align:center;color:#8089a0;font-size:13.5px;">Loading calendar…</div>
         <div id="calInlineEmbed" style="width:100%;min-height:600px;"></div>
@@ -1199,138 +1170,153 @@
     }
   }
 
+  // ===== QUICK FORM: the first question sits in the hero, the rest opens over the page =====
+  var LEADS_API = "https://app.jscale.co/api/apply";
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var TF_CHECKS = {
+    full_name: function(v){ return v.length > 0; },
+    business_name: function(v){ return v.length > 0; },
+    phone: function(v){ return /^[+\d\s().-]+$/.test(v) && v.replace(/\D/g,'').length >= 7; },
+    email: function(v){ return EMAIL_RE.test(v); }
+  };
+  var tfAnswers = {};
+  var tfIndex = 0;
+  var tfTimer = 0;
+  var tfStarted = 0;
+  var tfOpener = null;
+  var qOverlay = document.getElementById('qualifyOverlay');
+  var qForm = document.getElementById('qualifyForm');
+  var tfSteps = Array.prototype.slice.call(document.querySelectorAll('.tf-step'));
+
   function openQualify(){
     resetQualifyModal();
-    document.getElementById('qualifyOverlay').classList.add('open');
+    tfStarted = Date.now();
+    tfOpener = document.activeElement;
+    qOverlay.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+  }
+  // A tap in the hero answers question 1, so the form opens on question 2.
+  function startQuick(trade){
+    openQualify();
+    tfAnswers.trade = trade;
+    tfMark(tfSteps[0], trade);
+    tfShowStep(1);
   }
   function closeQualify(){
-    document.getElementById('qualifyOverlay').classList.remove('open');
+    qOverlay.classList.remove('open');
+    document.documentElement.style.overflow = '';
     resetQualifyModal();
+    if (tfOpener && tfOpener.focus) tfOpener.focus({preventScroll:true});
   }
-
-  var TF_FIELDS = ['trade','owner','leads','problem','ready','name','business','phone','email'];
-  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  var tfIndex = 0;
-  var tfSteps = null;
-
-  var TF_VALIDATORS = {
-    trade: function(v){ return !!v; },
-    owner: function(v){ return !!v; },
-    leads: function(v){ return !!v; },
-    problem: function(v){ return !!v; },
-    ready: function(v){ return !!v; },
-    name: function(v){ return !!(v && v.trim().length > 0); },
-    business: function(v){ return !!(v && v.trim().length > 0); },
-    phone: function(v){ return !!(v && v.replace(/\D/g,'').length >= 7); },
-    email: function(v){ return !!(v && EMAIL_RE.test(v.trim())); }
-  };
-
-  function tfStepEls(){
-    if (!tfSteps) tfSteps = Array.prototype.slice.call(document.querySelectorAll('.tf-step'));
-    return tfSteps;
-  }
+  qOverlay.addEventListener('click', function(e){ if (e.target === qOverlay) closeQualify(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && qOverlay.classList.contains('open')) closeQualify();
+  });
 
   function resetQualifyModal(){
-    var form = document.getElementById('qualifyForm');
-    form.reset();
-    tfStepEls().forEach(function(s){ s.classList.remove('invalid'); });
-    document.getElementById('formError').classList.remove('show');
+    clearTimeout(tfTimer); tfTimer = 0;
+    tfAnswers = {};
+    qForm.reset();
+    qForm.querySelectorAll('.invalid').forEach(function(el){ el.classList.remove('invalid'); });
+    tfSteps.forEach(function(st){ tfMark(st, null); });
     document.getElementById('formView').style.display = 'block';
     document.getElementById('dqView').classList.remove('show');
     document.getElementById('bookView').classList.remove('show');
+    document.getElementById('savedNote').hidden = true;
     document.querySelector('.modal-box').classList.remove('cal-mode');
-    tfIndex = 0;
     tfShowStep(0);
   }
-  document.getElementById('qualifyOverlay').addEventListener('click', function(e){
-    if (e.target === this) closeQualify();
+  function tfMark(step, value){
+    step.querySelectorAll('.tf-choice').forEach(function(c){
+      var on = c.getAttribute('data-value') === value;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on);
+    });
+  }
+  function tfShowStep(idx){
+    tfIndex = idx;
+    tfSteps.forEach(function(st, i2){ st.classList.toggle('active', i2 === idx); });
+    document.getElementById('tfProgressBar').style.width = (((idx + 1) / tfSteps.length) * 100) + '%';
+    tfSteps[idx].querySelector('.tf-back').style.visibility = idx === 0 ? 'hidden' : 'visible';
+    document.querySelector('.modal-box').scrollTop = 0;
+    if (!qOverlay.classList.contains('open')) return;
+    var first = tfSteps[idx].querySelector('.tf-input, .tf-choice.on, .tf-choice');
+    if (first) first.focus({preventScroll:true});
+  }
+  function tfPick(btn){
+    if (tfTimer) return; // a double tap must not skip a question
+    var step = btn.closest('.tf-step');
+    tfAnswers[step.getAttribute('data-field')] = btn.getAttribute('data-value');
+    tfMark(step, btn.getAttribute('data-value'));
+    tfTimer = setTimeout(function(){ tfTimer = 0; tfShowStep(tfIndex + 1); }, 180);
+  }
+  function tfBack(){ if (tfIndex > 0) tfShowStep(tfIndex - 1); }
+
+  qForm.addEventListener('input', function(e){
+    var f = e.target.closest('.tf-field');
+    if (f) f.classList.remove('invalid');
+  });
+  qForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (tfIndex !== tfSteps.length - 1) return;
+    var firstBad = null;
+    Object.keys(TF_CHECKS).forEach(function(k){
+      var input = qForm.elements[k];
+      var v = input.value.trim();
+      var ok = TF_CHECKS[k](v);
+      input.closest('.tf-field').classList.toggle('invalid', !ok);
+      if (!ok && !firstBad) firstBad = input;
+      tfAnswers[k] = v;
+    });
+    if (firstBad){ firstBad.focus(); return; }
+    finalizeQualify();
   });
 
-  function tfShowStep(idx){
-    var steps = tfStepEls();
-    steps.forEach(function(s, i2){ s.classList.toggle('active', i2 === idx); });
-    var bar = document.getElementById('tfProgressBar');
-    bar.style.width = (((idx + 1) / steps.length) * 100) + '%';
-    var current = steps[idx];
-    current.classList.remove('invalid');
-    var backBtn = current.querySelector('.tf-back');
-    if (backBtn) backBtn.style.visibility = (idx === 0) ? 'hidden' : 'visible';
-    setTimeout(function(){
-      var input = current.querySelector('.tf-input');
-      if (input) input.focus();
-    }, 80);
-  }
-
-  function tfMarkInvalid(step, message){
-    step.classList.add('invalid');
-    var errorBox = step.querySelector('.f-field-error');
-    if (errorBox && message) errorBox.textContent = message;
-  }
-
-  function tfNext(isSkip){
-    var steps = tfStepEls();
-    var step = steps[tfIndex];
-    var field = step.getAttribute('data-field');
-    var form = document.getElementById('qualifyForm');
-    var data = new FormData(form);
-
-    if (!isSkip){
-      var value = data.get(field);
-      if (!TF_VALIDATORS[field](value)){
-        tfMarkInvalid(step);
-        return;
+  // Same visitor id idea as the /start form: a random code kept on this device.
+  function tfVisitor(){
+    try {
+      var id = localStorage.getItem('jscale_vid'), first = localStorage.getItem('jscale_first_seen');
+      if (!id){
+        var abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        id = Array.from(crypto.getRandomValues(new Uint8Array(6)), function(n){ return abc[n % abc.length]; }).join('');
+        localStorage.setItem('jscale_vid', id);
       }
-    }
-    step.classList.remove('invalid');
+      if (!first){ first = new Date().toISOString(); localStorage.setItem('jscale_first_seen', first); }
+      return {id: id, first: first};
+    } catch(e){ return {id: null, first: null}; }
+  }
 
-    if (field === 'email'){
-      finalizeQualify(data);
+  // Saves the lead straight away, so it isn't lost if they never pick a time. True only if it was really saved.
+  function saveLead(a){
+    var q = new URLSearchParams(location.search), who = tfVisitor(), stop = new AbortController();
+    var timer = setTimeout(function(){ stop.abort(); }, 8000);
+    return fetch(LEADS_API, {
+      method: 'POST', keepalive: true, signal: stop.signal,
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        trade: a.trade, leads: a.leads, invest: a.invest,
+        full_name: a.full_name, business_name: a.business_name, phone: a.phone, email: a.email,
+        website: qForm.elements.website.value,
+        source: (q.get('src') || q.get('utm_source') || 'website').slice(0, 100),
+        visitor_id: who.id, first_seen: who.first,
+        seconds: Math.min(86400, Math.round((Date.now() - tfStarted) / 1000))
+      })
+    }).then(function(r){ return r.ok; }, function(){ return false; }).then(function(ok){ clearTimeout(timer); return ok; });
+  }
+
+  function finalizeQualify(){
+    var a = Object.assign({}, tfAnswers);
+    var saving = saveLead(a);
+    document.getElementById('formView').style.display = 'none';
+    // Filter: enough leads to follow up, and able to invest
+    if (a.leads === 'under20' || a.invest === 'none'){
+      document.getElementById('dqView').classList.add('show');
       return;
     }
-
-    tfIndex = Math.min(tfIndex + 1, steps.length - 1);
-    tfShowStep(tfIndex);
-  }
-
-  function tfBack(){
-    if (tfIndex === 0) return;
-    tfIndex -= 1;
-    tfShowStep(tfIndex);
-  }
-
-  function tfChoice(input){
-    var step = input.closest('.tf-step');
-    step.classList.remove('invalid');
-    setTimeout(function(){ tfNext(); }, 260);
-  }
-
-  // Enter key advances to the next question instead of submitting the form
-  document.getElementById('qualifyForm').addEventListener('keydown', function(e){
-    if (e.key !== 'Enter') return;
-    var tag = (e.target.tagName || '').toLowerCase();
-    if (tag === 'input'){
-      e.preventDefault();
-      tfNext();
-    }
-  });
-
-  function finalizeQualify(data){
-    document.getElementById('formError').classList.remove('show');
-    document.getElementById('formView').style.display = 'none';
-
-    // Filter: home service owner, enough leads to follow up, and able to invest
-    var fit = data.get('trade') !== 'not-home'
-           && data.get('owner') === 'yes'
-           && data.get('leads') !== 'under20'
-           && data.get('ready') !== 'no';
-
-    if (!fit){
-      document.getElementById('dqView').classList.add('show');
-    } else {
-      document.getElementById('bookView').classList.add('show');
-      document.querySelector('.modal-box').classList.add('cal-mode');
-      initCalEmbed(data);
-    }
+    document.getElementById('bookView').classList.add('show');
+    document.querySelector('.modal-box').classList.add('cal-mode');
+    initCalEmbed(a); // the calendar never waits for the save
+    saving.then(function(ok){ document.getElementById('savedNote').hidden = !ok; });
   }
 
   // kick the Cal.com loader off as soon as the page is idle, well before anyone
@@ -1342,20 +1328,19 @@
   function initCalEmbed(data){
     if (calInitialized) return;
     calInitialized = true;
-    var notes = data ? [
-      'Business: ' + data.get('business'),
-      'Trade: ' + data.get('trade'),
-      'Leads/month: ' + data.get('leads'),
-      'Biggest leak: ' + data.get('problem'),
-      'Ready: ' + data.get('ready'),
-      'Mobile: ' + data.get('phone')
-    ].join(' | ') : '';
+    var notes = [
+      'Business: ' + data.business_name,
+      'Trade: ' + data.trade,
+      'Leads/month: ' + data.leads,
+      'Can invest: ' + data.invest,
+      'Mobile: ' + data.phone
+    ].join(' | ');
 
     // Renders the real booking calendar straight into the card below —
     // postMessage-based, no redirect, no separate tab or page.
     Cal.ns["30min"]("inline", {
       elementOrSelector: "#calInlineEmbed",
-      config: {layout: "month_view", duration: 30, name: data ? data.get('name') : '', email: data ? data.get('email') : '', notes: notes},
+      config: {layout: "month_view", duration: 30, name: data.full_name, email: data.email, notes: notes},
       calLink: "lynxwork-z5zwxq/30min"
     });
     Cal.ns["30min"]("ui", {hideEventTypeDetails: false, layout: "month_view"});
