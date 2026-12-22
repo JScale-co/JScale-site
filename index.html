@@ -503,13 +503,33 @@
   .crm-stat{font-size:13px;color:#4a5570;font-weight:600;}
   .crm-foot .btn{height:38px;}
   .crm-foot .btn:disabled{opacity:.6;cursor:default;}
+  /* Demo: card glides to its next stage with an arrow, and a cursor clicks the buttons */
+  .crm-stage{position:relative;}
+  .crm-pipe{position:relative;}
+  .crm-card.mv{animation:none;position:relative;z-index:3;}
+  .crm-ghost{position:absolute;border:1.5px dashed #a9b8dc;border-radius:6px;pointer-events:none;}
+  .crm-arrow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2;}
+  .crm-arrow path{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;}
+  .crm-ghost,.crm-arrow{transition:opacity .4s;}
+  .crm-ghost.off,.crm-arrow.off{opacity:0;}
+  .crm-done{display:block;width:100%;margin-top:5px;padding:3px 0;border:0;border-radius:4px;background:var(--blue);color:#fff;font:600 10.5px/1.4 inherit;font-family:inherit;text-align:center;}
+  .crm-cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:20;pointer-events:none;opacity:0;transition:transform .85s cubic-bezier(.45,.05,.2,1),opacity .25s;}
+  .crm-cursor.show{opacity:1;}
+  .crm-cursor svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));transition:transform .13s;transform-origin:5px 3px;}
+  .crm-cursor::before{content:"";position:absolute;left:-13px;top:-14px;width:36px;height:36px;border-radius:50%;border:2px solid var(--blue-bright);opacity:0;}
+  .crm-cursor.press svg{transform:scale(.8);}
+  .crm-cursor.press::before{animation:crmRing .45s ease-out;}
+  @keyframes crmRing{from{opacity:.9;transform:scale(.3);}to{opacity:0;transform:scale(1.25);}}
+  .crm-pressed{transform:scale(.95);filter:brightness(.88);}
+  .crm-tab,.crm-foot .btn,.crm-done{transition:transform .13s,filter .13s,background .2s,border-color .2s;}
   @media (max-width:860px){
     .crm-body{grid-template-columns:1fr;}
     .crm-nav{display:none;}
     .crm-chat{border-right:none;border-bottom:1px solid #e3e7ef;}
-    .crm-thread{height:300px;}
+    .crm-thread{flex:none;height:300px;} /* fixed, so the page doesn't jump while it plays */
+    .crm-log{height:215px;}
     .crm-pipe{grid-template-columns:repeat(2,1fr);}
-    .crm-col{min-height:70px;}
+    .crm-col{min-height:124px;}
     .crm-badge{display:none;}
     .crm-foot{flex-direction:column;align-items:stretch;}
     .crm-foot .btn{justify-content:center;}
@@ -641,6 +661,7 @@
       <div class="video-frame"><iframe id="demoVideo" title="JScale 2-minute walkthrough" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     </div>
 
+    <div class="crm-stage" id="crmStage">
     <div class="crm-tabs" role="tablist">
       <button class="crm-tab on" data-s="1" role="tab">System 1 · Follow-Up</button>
       <button class="crm-tab" data-s="2" role="tab">System 2 · Repeat &amp; Referral</button>
@@ -667,8 +688,10 @@
       </div>
       <div class="crm-foot">
         <span class="crm-stat" id="crmStat">Press play to run System 1</span>
-        <button class="btn btn-blue" id="crmPlay" onclick="crmPlay()">▶ Play</button>
+        <button class="btn btn-blue" id="crmPlay" onclick="crmTakeOver();crmPlay()">▶ Play</button>
       </div>
+    </div>
+    <div class="crm-cursor" id="crmCursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l14 11.2-6.3.7 3.6 6.6-2.7 1.4-3.5-6.7L5 20.6z" fill="#0b0f1a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
     </div>
   </div>
 </section>
@@ -1374,9 +1397,9 @@
         {d:900, log:['✓','Reminders scheduled: 24h and 2h before','auto'], stat:'✓ Missed call at 9:47 PM, booked job at 9:50 PM. Nobody picked up the phone.'}
       ]},
     2: { name:'Mark T.', phone:'(214) 555-0147', av:'MT',
-      cards:[{id:'m',n:'Mark T.',j:'Panel upgrade',c:2},{id:'l',n:'Linda R.',j:'Ceiling fans',c:1}],
+      cards:[{id:'m',n:'Mark T.',j:'Panel upgrade',c:2,btn:'Mark done'},{id:'l',n:'Linda R.',j:'Ceiling fans',c:1}],
       steps:[
-        {d:400, move:{id:'m',c:3}, log:['✓','Job marked done · service date saved','Tue'], msg:['sys','Job finished · Panel upgrade']},
+        {d:300, click:'#crmPipe .crm-done', move:{id:'m',c:3}, log:['✓','Job marked done · service date saved','Tue'], msg:['sys','Job finished · Panel upgrade']},
         {d:900, msg:['gap','2 hours later']},
         {d:700, msg:['out',"Hey Mark, thanks for choosing Bright Line Electric today! If we did a good job, would you mind leaving a quick Google review? [review link]",'Auto text · review request'], log:['✓','Review request sent','+2 hrs']},
         {d:1300, msg:['in','Done! Great work guys ⭐⭐⭐⭐⭐'], log:['★','New 5-star Google review','+3 hrs']},
@@ -1395,9 +1418,81 @@
     var html = CRM_COLS.map(function(col, ci){
       var cs = crmCards.filter(function(c){ return c.c === ci; });
       return '<div class="crm-col"><h4><span>' + col + '</span><span>' + cs.length + '</span></h4>' +
-        cs.map(function(c){ return '<div class="crm-card' + (c.id === hl ? ' hl' : '') + '"><b>' + c.n + '</b><span>' + c.j + '</span></div>'; }).join('') + '</div>';
+        cs.map(function(c){ return '<div class="crm-card' + (c.id === hl ? ' hl' : '') + '" data-id="' + c.id + '"><b>' + c.n + '</b><span>' + c.j + '</span>' + (c.btn ? '<span class="crm-done" style="color:#fff">' + c.btn + '</span>' : '') + '</div>'; }).join('') + '</div>';
     }).join('');
     document.getElementById('crmPipe').innerHTML = html;
+  }
+  var crmCalm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // Where an element sits inside the pipeline.
+  function crmSpot(el){
+    var p = document.getElementById('crmPipe').getBoundingClientRect(), r = el.getBoundingClientRect();
+    return {x:r.left - p.left, y:r.top - p.top, w:r.width, h:r.height};
+  }
+  // Redraw the pipeline with one card gliding from its old stage to the new one, and an arrow showing the move.
+  function crmMove(id){
+    var pipe = document.getElementById('crmPipe'), sel = '[data-id="' + id + '"]';
+    var before = pipe.querySelector(sel), a = before && crmSpot(before);
+    crmRenderPipe(id);
+    var card = pipe.querySelector(sel);
+    if (!a || !card) return;
+    card.classList.add('mv'); // stops its fade-in first, so it is measured where it really sits
+    var b = crmSpot(card), dx = a.x - b.x, dy = a.y - b.y;
+    if (Math.abs(dx) + Math.abs(dy) < 4) return;
+    var ghost = document.createElement('div');
+    ghost.className = 'crm-ghost';
+    ghost.style.cssText = 'left:' + a.x + 'px;top:' + a.y + 'px;width:' + a.w + 'px;height:' + a.h + 'px';
+    // From the middle of the old spot to the nearest edge of the card's new spot.
+    var x1 = a.x + a.w / 2, y1 = a.y + a.h / 2, cx = b.x + b.w / 2, cy = b.y + b.h / 2, vx = cx - x1, vy = cy - y1;
+    var k = Math.min((b.w / 2 + 5) / (Math.abs(vx) || .01), (b.h / 2 + 5) / (Math.abs(vy) || .01));
+    var x2 = cx - vx * k, y2 = cy - vy * k, ang = Math.atan2(vy, vx), s = 8;
+    var tip = function(t){ return (x2 - s * Math.cos(ang + t)).toFixed(1) + ' ' + (y2 - s * Math.sin(ang + t)).toFixed(1); };
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'crm-arrow'); svg.setAttribute('aria-hidden', 'true');
+    var line = document.createElementNS(ns, 'path'), head = document.createElementNS(ns, 'path');
+    line.setAttribute('d', 'M' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2);
+    head.setAttribute('d', 'M' + tip(.55) + 'L' + x2 + ' ' + y2 + 'L' + tip(-.55));
+    svg.appendChild(line); svg.appendChild(head);
+    pipe.appendChild(ghost); pipe.appendChild(svg);
+    if (!crmCalm && card.animate){
+      card.animate([{transform:'translate(' + dx + 'px,' + dy + 'px)'},{transform:'none'}], {duration:750, easing:'cubic-bezier(.5,0,.15,1)'});
+      var len = Math.hypot(x2 - x1, y2 - y1);
+      line.animate([{strokeDasharray:len + ' ' + len, strokeDashoffset:len},{strokeDasharray:len + ' ' + len, strokeDashoffset:0}], {duration:450, delay:250, fill:'backwards', easing:'ease-out'});
+      head.animate([{opacity:0},{opacity:1}], {duration:150, delay:650, fill:'backwards'});
+    }
+    crmTimers.push(setTimeout(function(){ ghost.classList.add('off'); svg.classList.add('off'); }, 2400));
+  }
+
+  // The cursor. It only appears when the button it is going to is on screen.
+  var crmAuto = true; // true until the visitor clicks something in the demo
+  function crmTakeOver(){ crmAuto = false; crmCursorHide(); }
+  function crmOnScreen(el){ var r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; }
+  function crmCursorHide(){ document.getElementById('crmCursor').classList.remove('show'); }
+  var crmHideTimer; // one at a time, so an old one never hides the cursor during its next click
+  function crmHideSoon(){ clearTimeout(crmHideTimer); crmHideTimer = setTimeout(crmCursorHide, 900); }
+  function crmLater(fn, ms){ crmTimers.push(setTimeout(fn, ms)); }
+  // Glide to a button, press it, then run fn. Without a cursor to show, fn still runs at the same moment.
+  function crmClick(el, fn){
+    var cur = document.getElementById('crmCursor'), show = el && !crmCalm && crmOnScreen(el);
+    if (show){
+      clearTimeout(crmHideTimer);
+      var st = document.getElementById('crmStage').getBoundingClientRect(), r = el.getBoundingClientRect();
+      var x = r.left - st.left + r.width * .6, y = r.top - st.top + r.height * .55;
+      if (!cur.classList.contains('show')){
+        cur.style.transition = 'none';
+        cur.style.transform = 'translate(' + Math.max(0, x - 130) + 'px,' + (y > 160 ? y - 110 : y + 110) + 'px)';
+        cur.getBoundingClientRect();
+        cur.style.transition = '';
+        cur.classList.add('show');
+      }
+      cur.style.transform = 'translate(' + (x - 5) + 'px,' + (y - 3) + 'px)';
+      crmLater(function(){ cur.classList.add('press'); el.classList.add('crm-pressed'); }, 950);
+    }
+    crmLater(function(){
+      cur.classList.remove('press');
+      if (el) el.classList.remove('crm-pressed');
+      fn();
+      crmHideSoon();
+    }, 1150);
   }
   function crmAddMsg(m){
     var th = document.getElementById('crmThread');
@@ -1419,8 +1514,10 @@
   }
   function crmReset(){
     crmTimers.forEach(clearTimeout); crmTimers = []; crmRunning = false;
+    document.getElementById('crmCursor').classList.remove('press');
+    document.querySelectorAll('.crm-pressed').forEach(function(x){ x.classList.remove('crm-pressed'); });
     var cfg = CRM[crmSys];
-    crmCards = cfg.cards.map(function(c){ return {id:c.id,n:c.n,j:c.j,c:c.c}; });
+    crmCards = cfg.cards.map(function(c){ return {id:c.id,n:c.n,j:c.j,c:c.c,btn:c.btn}; });
     document.getElementById('crmThread').innerHTML = '';
     document.getElementById('crmLog').innerHTML = '';
     document.getElementById('crmName').textContent = cfg.name;
@@ -1439,31 +1536,46 @@
     var t = 0, steps = CRM[crmSys].steps;
     steps.forEach(function(st, i){
       t += st.d;
-      crmTimers.push(setTimeout(function(){
+      var run = function(){
         var hl = null;
         if (st.card){ crmCards.push({id:st.card.id,n:st.card.n,j:st.card.j,c:st.card.c}); hl = st.card.id; }
-        if (st.move){ crmCards.forEach(function(c){ if (c.id === st.move.id){ c.c = st.move.c; if (st.move.n) c.n = st.move.n; if (st.move.j) c.j = st.move.j; } }); hl = st.move.id; }
+        if (st.move){ crmCards.forEach(function(c){ if (c.id === st.move.id){ c.c = st.move.c; c.btn = null; if (st.move.n) c.n = st.move.n; if (st.move.j) c.j = st.move.j; } }); hl = st.move.id; }
         if (st.head){ document.getElementById('crmName').textContent = st.head.name; document.getElementById('crmAv').textContent = st.head.av; }
         if (st.msg) crmAddMsg(st.msg);
         if (st.log) crmAddLog(st.log);
-        if (hl || st.card || st.move) crmRenderPipe(hl);
+        if (st.move) crmMove(hl); else if (hl) crmRenderPipe(hl);
         if (st.stat) document.getElementById('crmStat').textContent = st.stat;
-        if (i === steps.length - 1){ crmRunning = false; b.disabled = false; b.textContent = '↻ Replay'; }
-      }, t));
+        if (i === steps.length - 1){ crmRunning = false; b.disabled = false; b.textContent = '↻ Replay'; crmNext(); }
+      };
+      if (st.click){
+        crmLater(function(){ crmClick(document.querySelector(st.click), run); }, t);
+        t += 1150;
+      } else crmLater(run, t);
     });
   }
+  function crmPick(tab){
+    document.querySelectorAll('.crm-tab').forEach(function(x){ x.classList.toggle('on', x === tab); });
+    crmSys = +tab.getAttribute('data-s');
+    crmPlay();
+  }
+  // After System 1 plays by itself, the cursor opens System 2 (once, and only if the tab is on screen).
+  function crmNext(){
+    var tab = document.querySelector('.crm-tab[data-s="2"]');
+    if (!crmAuto || crmSys !== 1) return;
+    crmLater(function(){ if (crmAuto && crmOnScreen(tab)) crmClick(tab, function(){ crmPick(tab); }); }, 3200);
+  }
   document.querySelectorAll('.crm-tab').forEach(function(tab){
-    tab.addEventListener('click', function(){
-      document.querySelectorAll('.crm-tab').forEach(function(x){ x.classList.toggle('on', x === tab); });
-      crmSys = +tab.getAttribute('data-s');
-      crmReset(); crmPlay();
-    });
+    tab.addEventListener('click', function(){ crmTakeOver(); crmRunning = false; crmPick(tab); });
   });
   crmReset();
   (function(){
     var box = document.querySelector('.crm');
+    var start = function(){
+      var play = document.getElementById('crmPlay'), tab = document.querySelector('.crm-tab.on');
+      crmClick(crmOnScreen(play) ? play : tab, crmPlay);
+    };
     if (!('IntersectionObserver' in window)){ crmPlay(); return; }
-    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ crmPlay(); io.disconnect(); } }); }, {threshold:0.35});
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ io.disconnect(); if (crmAuto) start(); } }); }, {threshold:0.35});
     io.observe(box);
   })();
 
